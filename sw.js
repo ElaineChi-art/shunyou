@@ -1,6 +1,6 @@
 /* 順遊 Service Worker：只快取 App 自己的檔案（離線可開啟介面）。
  * 地圖圖磚、路線與搜尋服務一律直接連線、不預先下載也不另外快取，以遵守 OpenStreetMap / FOSSGIS / Nominatim 的使用政策。 */
-const VERSION = 'shunyou-v2';
+const VERSION = 'shunyou-v3';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/ga-worker.js', 'js/demos.js', 'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

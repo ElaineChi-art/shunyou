@@ -174,7 +174,7 @@ function showHome() {
   layerMarkers.clearLayers(); layerRoute.clearLayers(); layerTemp.clearLayers();
   renderHome();
   drawOverview();
-  history.replaceState(null, '', location.pathname);
+  history.replaceState(null, '', location.pathname + location.search);
   $('#sheet').scrollTop = 0;
 }
 function openTrip(t) {
@@ -494,7 +494,9 @@ async function optimize() {
   const endIdx = (!t.roundTrip && t.endId) ? t.places.findIndex(p => p.id === t.endId) : null;
   const n = t.places.length;
   const gens = n <= 6 ? 120 : n <= 10 ? 250 : n <= 16 ? 400 : 600;
-  const params = { islands: 4, popSize: n <= 10 ? 40 : 80, generations: gens, polish: true, verify: true, animateMs: 2600 };
+  // 網址加 ?anim=秒數 可放慢演化動畫（教學／錄影用，不影響計算結果）
+  const animQ = +new URLSearchParams(location.search).get('anim');
+  const params = { islands: 4, popSize: n <= 10 ? 40 : 80, generations: gens, polish: true, verify: true, animateMs: animQ > 0 && animQ <= 30 ? animQ * 1000 : 2600 };
 
   $('.ga-label', panel).textContent = '基因演算法演化中';
   $('#gaGens').textContent = gens;
@@ -821,11 +823,11 @@ function importFromHash() {
     const endP = t.places.find(p => p._end); if (endP && !t.roundTrip) t.endId = endP.id;
     t.places.forEach(p => delete p._end);
     trips.push(t); saveTrips();
-    history.replaceState(null, '', location.pathname);
+    history.replaceState(null, '', location.pathname + location.search);
     openTrip(t);
     toast('已收到分享的行程，存到「我的行程」了');
     return true;
-  } catch { toast('分享連結格式不正確'); history.replaceState(null, '', location.pathname); return false; }
+  } catch { toast('分享連結格式不正確'); history.replaceState(null, '', location.pathname + location.search); return false; }
 }
 function openShare() {
   const t = trip(); if (!t || !t.places.length) { toast('先加入地點再分享'); return; }
