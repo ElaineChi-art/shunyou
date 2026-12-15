@@ -1325,7 +1325,8 @@ function init() {
       if (rec.state === 'rec') { rec.runStart = Date.now(); rec.segs.push([]); beginWatch(); setTimeout(() => C.toast('上次的騎乘還在記錄中，已接著記錄'), 800); }
     }
   } catch { rec = null; }
-  loadIndex().then(() => { const box = $('#bikeEntry'); if (box && !$('#viewHome').hidden) renderEntry(box); }).catch(() => {});
+  // 先讓地圖與首頁載完，再於背景預載路線索引（約 120 KB），點進單車時就不用等
+  setTimeout(() => loadIndex().then(() => { const box = $('#bikeEntry'); if (box && !$('#viewHome').hidden) renderEntry(box); }).catch(() => {}), 1500);
   window.__bike = { route, leave, renderEntry, active: () => active, fit: () => { if (view.v === 'route' && byId[view.id]) fitBB(byId[view.id].bb, 15); else if (curLineSet.length) fitBB(bbOf(curLineSet.slice(0, 300))); else fitBB(TAIWAN); }, _state: () => ({ view, rec, me, F }) };
   updatePill();
 }
