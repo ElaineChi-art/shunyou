@@ -169,18 +169,20 @@ function newTrip(src) {
 function showHome() {
   cancelRun();
   cur = null;
-  $('#viewTrip').hidden = true; $('#viewHome').hidden = false;
+  if (window.__bike) window.__bike.leave();
+  $('#viewTrip').hidden = true; $('#viewBike').hidden = true; $('#viewHome').hidden = false;
   $('#mapHint').hidden = true;
   layerMarkers.clearLayers(); layerRoute.clearLayers(); layerTemp.clearLayers();
   renderHome();
   drawOverview();
-  history.replaceState(null, '', location.pathname + location.search);
+  if (/^#bike/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   $('#sheet').scrollTop = 0;
 }
 function openTrip(t) {
   cancelRun();
   cur = t;
-  $('#viewHome').hidden = true; $('#viewTrip').hidden = false;
+  if (window.__bike) window.__bike.leave();
+  $('#viewHome').hidden = true; $('#viewBike').hidden = true; $('#viewTrip').hidden = false;
   $('#sheet').scrollTop = 0;
   renderTrip(true);
   if (window.innerWidth <= 760 && sheetSnap === 'peek') setSnap('half');
@@ -194,6 +196,7 @@ function tripSummaryLine(t) {
 }
 function renderHome() {
   $('#btnNewTrip').innerHTML = I.plus + '建立新行程';
+  if (window.__bike) window.__bike.renderEntry($('#bikeEntry'));
   const mine = trips.slice().sort((a, b) => b.updated - a.updated);
   $('#myTrips').innerHTML = mine.length ? mine.map(t => `
     <button class="trip-card" data-id="${t.id}">
@@ -812,6 +815,7 @@ function shareUrl(t) {
   return location.origin + location.pathname + '#t=' + b64url(JSON.stringify(data));
 }
 function importFromHash() {
+  if (/^#bike/.test(location.hash) && window.__bike) { window.__bike.route(location.hash); return true; }
   const m = location.hash.match(/#t=([A-Za-z0-9_-]+)/);
   if (!m) return false;
   try {
@@ -883,7 +887,7 @@ $('#btnShare').innerHTML = I.share;
 $('#icSearch').innerHTML = I.search;
 
 $('#fabFit').innerHTML = I.fit;
-$('#fabFit').onclick = () => trip() ? fitAll() : map.flyToBounds(L.latLngBounds([[21.85, 119.9], [25.35, 122.05]]), fitOpts());
+$('#fabFit').onclick = () => (window.__bike && window.__bike.active()) ? window.__bike.fit() : trip() ? fitAll() : map.flyToBounds(L.latLngBounds([[21.85, 119.9], [25.35, 122.05]]), fitOpts());
 $('#btnNewTrip').onclick = () => { const t = newTrip(); trips.push(t); saveTrips(); openTrip(t); setTimeout(() => $('#searchInput').focus({ preventScroll: true }), 300); };
 $('#btnBack').onclick = showHome;
 $('#tripName').addEventListener('change', e => { const t = trip(); t.name = e.target.value.trim() || t.name; t.updated = Date.now(); t.edited = true; saveTrips(); });
@@ -915,6 +919,14 @@ window.addEventListener('hashchange', importFromHash);
 
 // 測試用掛勾（不影響一般使用）
 window.__shunyou = { trips: () => trips, trip: () => cur, haversine, shareUrl, gmapsUrl };
+// 給單車模組（js/bike.js）共用的介面：同一張地圖、同一個抽屜、同一套元件
+window.__core = {
+  map, I, esc, toast, setSnap, getSnap: () => sheetSnap, fitOpts, politeFetch, cacheGet, cachePut, NOMINATIM, ROUTE_HOST, shortAddr, fmtKm, fmtDur, haversine, copyText, showHome,
+  clearPlannerLayers: () => { layerMarkers.clearLayers(); layerRoute.clearLayers(); layerTemp.clearLayers(); },
+  hideViews: () => { cancelRun(); cur = null; $('#viewHome').hidden = true; $('#viewTrip').hidden = true; $('#mapHint').hidden = true; },
+  createTrip: (src) => { const t = newTrip(src); trips.push(t); saveTrips(); history.replaceState(null, '', location.pathname + location.search); openTrip(t); return t; },
+};
+document.dispatchEvent(new Event('shunyou-core'));
 
 /* ---------------- 啟動 ---------------- */
 setSnap(window.innerWidth <= 760 ? 'half' : 'half');

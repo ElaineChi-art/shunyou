@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0f6e5a">
-<meta name="description" content="順遊：加入想去的地點，用基因演算法排出最順的拜訪順序，看路線、時間與行程表。">
+<meta name="description" content="順遊：加入想去的地點，用基因演算法排出最順的拜訪順序；單車：依地區找全台自行車道、從車站出發、記錄騎乘。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,6 +16,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/bike.css">
 </head>
 <body>
 <div id="app">
@@ -41,6 +42,7 @@
         </div>
       </header>
       <button class="btn-primary block" id="btnNewTrip"></button>
+      <div id="bikeEntry"></div>
 
       <h2 class="sec-title" id="myTripsTitle">我的行程</h2>
       <div id="myTrips" class="trip-list"></div>
@@ -60,6 +62,9 @@
       </details>
       <footer class="credits" id="creditsHome"></footer>
     </section>
+
+    <!-- 單車（js/bike.js 繪製） -->
+    <section id="viewBike" class="view bk" hidden></section>
 
     <!-- 行程頁 -->
     <section id="viewTrip" class="view" hidden>
@@ -135,6 +140,7 @@
     </section>
   </aside>
 
+  <button id="recPill" class="rec-pill" hidden></button>
   <div id="toast" role="status" aria-live="polite"></div>
   <dialog id="shareDlg">
     <form method="dialog">
@@ -152,6 +158,7 @@
 <noscript>這個 App 需要開啟 JavaScript。</noscript>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="js/demos.js"></script>
+<script src="js/bike.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
